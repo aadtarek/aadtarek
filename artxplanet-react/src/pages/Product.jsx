@@ -6,6 +6,7 @@ import { usePicker } from '../lib/usePicker.js';
 import { useCart } from '../lib/cart.jsx';
 import { hasGoldPrint, money, shortColour, swatchColor } from '../lib/format.js';
 import ProductGrid from '../components/ProductGrid.jsx';
+import { img, srcSet } from '../lib/img.js';
 
 export default function Product() {
   const { slug } = useParams();
@@ -48,12 +49,12 @@ function Detail({ product }) {
       <div className="detail-gallery">
         <div className="detail-thumbs">
           {gallery.map((g) => (
-            <button key={g} className={`thumb${g === main ? ' on' : ''}`} onClick={() => setShown(g)} aria-label="Show image"><img src={g} alt="" /></button>
+            <button key={g} className={`thumb${g === main ? ' on' : ''}`} onClick={() => setShown(g)} aria-label="Show image"><img src={img(g, 256)} alt="" loading="lazy" /></button>
           ))}
         </div>
         <div className="detail-main">
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.img key={main} ref={imgRef} src={main} alt={product.name} initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }} />
+            <motion.img key={main} ref={imgRef} src={img(main, 1080)} srcSet={srcSet(main, [750, 1080, 1600])} sizes="(max-width: 900px) 100vw, 55vw" alt={product.name} initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }} />
           </AnimatePresence>
         </div>
       </div>

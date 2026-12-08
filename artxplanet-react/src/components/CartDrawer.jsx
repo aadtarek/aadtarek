@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../lib/cart.jsx';
 import { money } from '../lib/format.js';
 import { BagIcon, CloseIcon } from './Icons.jsx';
+import { img, srcSet } from '../lib/img.js';
 
 export default function CartDrawer() {
   const { items, open, setOpen, subtotal, setQty, remove, count } = useCart();
@@ -42,7 +43,7 @@ export default function CartDrawer() {
                   {items.map((it, i) => (
                     <motion.li key={it.wcId} layout initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0, transition: { delay: 0.1 + i * 0.06 } }}
                       exit={{ opacity: 0, x: 80, height: 0, marginTop: 0, paddingTop: 0, paddingBottom: 0 }} className="line">
-                      <img src={it.image} alt="" />
+                      <img src={img(it.image, 256)} alt="" />
                       <div className="line-info">
                         <Link to={`/product/${it.slug}`} onClick={() => setOpen(false)} className="line-name">{it.name}</Link>
                         <p className="line-meta">{[it.colour, it.size].filter(Boolean).join(' · ')}</p>

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCart } from '../lib/cart.jsx';
+import { img, srcSet } from '../lib/img.js';
 
 // The product image that flies from a card into the cart icon.
 export function FlyLayer() {
@@ -17,7 +18,7 @@ export function FlyLayer() {
         return (
           <motion.img
             key={f.id}
-            src={f.src}
+            src={img(f.src, 480)}
             className="fly"
             style={{ width: size, height: size }}
             initial={{ x: x0, y: y0, scale: 1, rotate: 0, opacity: 1, borderRadius: 16 }}
@@ -39,7 +40,7 @@ export function Toast() {
           <motion.button key={toast.id} className="toast" onClick={() => setOpen(true)}
             initial={{ y: 40, opacity: 0, scale: 0.96 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 20, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 380, damping: 30 }}>
-            {toast.image && <img src={toast.image} alt="" />}
+            {toast.image && <img src={img(toast.image, 96)} alt="" />}
             <span>{toast.text}</span>
             <b>View cart</b>
           </motion.button>

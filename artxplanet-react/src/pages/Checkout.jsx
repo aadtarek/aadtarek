@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../lib/cart.jsx';
 import { money } from '../lib/format.js';
 import { placeOrder, quoteShipping, selectShippingRate } from '../lib/wc.js';
+import { img, srcSet } from '../lib/img.js';
 
 // WooCommerce's own state codes for Egypt.
 const STATES = [
@@ -140,7 +141,7 @@ export default function Checkout() {
           <ul>
             {items.map((it, i) => (
               <motion.li key={it.wcId} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.06 }}>
-                <span className="co-img"><img src={it.image} alt="" /><i>{it.qty}</i></span>
+                <span className="co-img"><img src={img(it.image, 256)} alt="" /><i>{it.qty}</i></span>
                 <span className="co-name">{it.name}<small>{[it.colour, it.size].filter(Boolean).join(' · ')}</small></span>
                 <b>{money(it.price * it.qty, it.unit)}</b>
               </motion.li>

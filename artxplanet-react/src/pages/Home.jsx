@@ -1,49 +1,61 @@
 import { useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
 import HeroSlider from '../components/HeroSlider.jsx';
 import LookSection from '../components/LookSection.jsx';
-import ProductGrid from '../components/ProductGrid.jsx';
-import { Marquee, reveal } from '../components/Overlays.jsx';
+import CategoryTiles from '../components/CategoryTiles.jsx';
+import ProductRail from '../components/ProductRail.jsx';
+import { Marquee } from '../components/Overlays.jsx';
 import { useProducts } from '../lib/products.jsx';
-import { collections, looks } from '../data/looks.js';
+import { looks } from '../data/looks.js';
+import { categoryTiles, homeSections } from '../data/home.js';
+
+const RAIL_MAX = 12;
 
 export default function Home() {
-  const { byId, inCategory } = useProducts();
+  const { byId, bySlug } = useProducts();
   const [active, setActive] = useState(0);
-  const [tab, setTab] = useState(collections[0].slug);
   const lookRef = useRef(null);
 
   const lookProducts = useMemo(
     () => looks[active].products.map((id) => byId.get(id)).filter(Boolean),
     [active, byId],
   );
-  const tabProducts = useMemo(() => inCategory(tab).filter((p) => p.is_in_stock).slice(0, 8), [tab, inCategory]);
+  const sections = useMemo(() => homeSections.map((s) => {
+    const all = s.products.map((slug) => bySlug.get(slug)).filter(Boolean);
+    return { ...s, all, shown: all.slice(0, RAIL_MAX) };
+  }), [bySlug]);
+  const rail = (id, extra) => {
+    const s = sections.find((x) => x.id === id);
+    return <ProductRail key={id} title={s.title} ar={s.ar} to={s.cat ? `/shop?cat=${s.cat}` : '/shop'} products={s.shown} total={s.all.length} {...extra} />;
+  };
 
   return (
     <main>
       <HeroSlider looks={looks} active={active} setActive={setActive}
         onShop={() => lookRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
-
       <LookSection ref={lookRef} look={looks[active]} products={lookProducts} />
 
-      <Marquee items={['Premium Egyptian Cotton', 'قطن مصري عالي الجودة', 'Winter Melton Cotton', 'كوليكشن شتوي جديد']} />
+      <CategoryTiles tiles={categoryTiles} />
 
-      <motion.section className="section" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.1 }} variants={reveal}>
-        <div className="section-head row">
-          <motion.h2 className="display xl" variants={reveal}>{collections.find((c) => c.slug === tab)?.label}</motion.h2>
-          <div className="chips" role="tablist" aria-label="Collections">
-            {collections.map((c) => (
-              <button key={c.slug} role="tab" aria-selected={tab === c.slug} className={`chip${tab === c.slug ? ' on' : ''}`} onClick={() => setTab(c.slug)}>
-                {tab === c.slug && <motion.span layoutId="chip-bg" className="chip-bg" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
-                <span>{c.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <ProductGrid products={tabProducts} gridKey={tab} />
-        <div className="center"><Link className="pill outline big" to={`/shop?cat=${tab}`}>Shop all {collections.find((c) => c.slug === tab)?.label} →</Link></div>
-      </motion.section>
+      <Marquee items={['Winter Melton Cotton', 'قطن ميلتون شتوي', 'Premium Egyptian Cotton', 'قطن مصري عالي الجودة']} />
+      {rail('winter')}
+      {rail('summer')}
+      {rail('bags', { dark: true })}
+      {rail('boxes')}
+      {rail('office')}
+      {rail('kids')}
+      <Marquee items={['Best sellers', 'الأكثر مبيعاً', 'Egyptian identity', 'الهوية المصرية']} />
+      {rail('best')}
+
+      <section className="about-band">
+        <motion.p className="eyebrow light" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>Artx Planet · أرتكس بلانت</motion.p>
+        <motion.h2 dir="rtl" className="about-ar" initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.5 }} transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}>
+          حضارة مصرية ،، بلمسة عصرية
+        </motion.h2>
+        <motion.p className="about-en" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2, duration: 0.9 }}>
+          Egyptian civilization, with a modern touch.
+        </motion.p>
+      </section>
     </main>
   );
 }

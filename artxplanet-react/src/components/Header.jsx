@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCart } from '../lib/cart.jsx';
 import { BagIcon, CloseIcon, MenuIcon, SearchIcon } from './Icons.jsx';
@@ -14,6 +14,7 @@ export default function Header() {
   const [search, setSearch] = useState(false);
   const [q, setQ] = useState('');
   const nav = useNavigate();
+  const loc = useLocation();
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 10);
@@ -28,8 +29,9 @@ export default function Header() {
     <motion.header className={`header${scrolled ? ' scrolled' : ''}`} initial={{ y: -90 }} animate={{ y: 0 }} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}>
       <nav aria-label="Main" className="nav">
         <button className="icon-btn only-mobile" aria-label="Open menu" onClick={() => setMenu(true)}><MenuIcon /></button>
-        {collections.slice(0, 6).map((c) => (
-          <NavLink key={c.slug} to={`/shop?cat=${c.slug}`} className="nav-link only-desktop">{c.label}</NavLink>
+        <Link to="/shop" className={`nav-link nav-shop only-desktop${loc.pathname === '/shop' && !loc.search.includes('cat=') ? ' active' : ''}`}>Shop all</Link>
+        {collections.slice(0, 5).map((c) => (
+          <Link key={c.slug} to={`/shop?cat=${c.slug}`} className={`nav-link only-desktop${loc.pathname === '/shop' && new URLSearchParams(loc.search).get('cat') === c.slug ? ' active' : ''}`}>{c.label}</Link>
         ))}
       </nav>
       <Link to="/" className="logo" aria-label="ArtxPlanet home"><img src={LOGO} alt="ArtxPlanet" /></Link>
@@ -58,6 +60,9 @@ export default function Header() {
             <motion.button className="scrim" aria-label="Close menu" onClick={() => setMenu(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
             <motion.aside className="mobile-menu" initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'spring', stiffness: 300, damping: 34 }}>
               <button className="icon-btn" aria-label="Close menu" onClick={() => setMenu(false)}><CloseIcon /></button>
+              <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 }}>
+                <Link to="/shop" onClick={() => setMenu(false)} className="mobile-link strong">Shop all<span dir="rtl">كل المنتجات</span></Link>
+              </motion.div>
               {collections.map((c, i) => (
                 <motion.div key={c.slug} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.08 + i * 0.05 }}>
                   <Link to={`/shop?cat=${c.slug}`} onClick={() => setMenu(false)} className="mobile-link">{c.label}<span dir="rtl">{c.ar}</span></Link>

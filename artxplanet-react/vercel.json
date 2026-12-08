@@ -1,3 +1,12 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "images": {
+    "sizes": [96, 256, 480, 750, 1080, 1600, 2048],
+    "formats": ["image/avif", "image/webp"],
+    "minimumCacheTTL": 2678400,
+    "remotePatterns": [{ "protocol": "https", "hostname": "artxplanet.com", "pathname": "/wp-content/uploads/**" }]
+  },
+  "headers": [
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ],
+  "rewrites": [{ "source": "/((?!_vercel/|assets/).*)", "destination": "/index.html" }]
 }

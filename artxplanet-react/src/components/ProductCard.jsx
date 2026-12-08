@@ -5,6 +5,7 @@ import { usePicker } from '../lib/usePicker.js';
 import { useCart } from '../lib/cart.jsx';
 import { hasGoldPrint, money, shortColour, swatchColor } from '../lib/format.js';
 import { CheckIcon } from './Icons.jsx';
+import { img, srcSet } from '../lib/img.js';
 
 export const cardVariants = {
   hidden: { opacity: 0, y: 40, filter: 'blur(8px)' },
@@ -59,7 +60,10 @@ const ProductCard = forwardRef(function ProductCard({ product, badge, index = 0 
           <motion.img
             key={pk.image}
             ref={imgRef}
-            src={pk.image}
+            src={img(pk.image, 750)}
+            srcSet={srcSet(pk.image, [480, 750, 1080])}
+            sizes="(max-width: 600px) 92vw, (max-width: 1100px) 46vw, 30vw"
+            decoding="async"
             alt=""
             loading="lazy"
             initial={{ opacity: 0, scale: 1.08 }}

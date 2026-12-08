@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchVariation } from './wc.js';
 import { isColour, isSize, sortTerms } from './format.js';
 
@@ -29,8 +29,12 @@ export function usePicker(product) {
     : null;
 
   // Image follows the chosen colour.
+  // The product's own first image already shows the default colour, so a colour's
+  // image is only fetched once the shopper picks a colour.
+  const firstColour = useRef(colourAttr ? sel[colourAttr.name] : undefined);
   useEffect(() => {
     if (!colourAttr) return;
+    if (sel[colourAttr.name] === firstColour.current) { setImage(product.images?.[0]?.src); return; }
     const anyOfColour = product.variations.find((v) => matches(v, { [colourAttr.name]: sel[colourAttr.name], ...(sizeAttr && sel[sizeAttr.name] ? { [sizeAttr.name]: sel[sizeAttr.name] } : {}) }));
     if (!anyOfColour) return;
     let alive = true;
