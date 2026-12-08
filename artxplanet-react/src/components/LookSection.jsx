@@ -3,9 +3,10 @@ import { AnimatePresence, motion } from 'framer-motion';
 import ProductCard from './ProductCard.jsx';
 import { useCart } from '../lib/cart.jsx';
 import { money } from '../lib/format.js';
+import { Arrow } from './Icons.jsx';
 
 // The pieces of the active hero look, plus "add the full look".
-const LookSection = forwardRef(function LookSection({ look, products }, ref) {
+const LookSection = forwardRef(function LookSection({ look, products, index, count, onPrev, onNext }, ref) {
   const cards = useRef([]);
   const { add } = useCart();
   const [msg, setMsg] = useState('');
@@ -22,7 +23,16 @@ const LookSection = forwardRef(function LookSection({ look, products }, ref) {
     <section className="look" ref={ref} aria-label={`In this look: ${look.title}`}>
       <div className="section-head">
         <h2 className="display">In this look</h2>
-        <p className="muted">{look.title} · <span dir="rtl">{look.ar}</span></p>
+        <div className="look-nav">
+          <p className="muted">{look.title} · <span dir="rtl">{look.ar}</span></p>
+          {count > 1 && (
+            <div className="rail-ctl">
+              <span className="look-count">{String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
+              <button className="round" onClick={onPrev} aria-label="Previous look"><Arrow dir="left" /></button>
+              <button className="round dark" onClick={onNext} aria-label="Next look"><Arrow /></button>
+            </div>
+          )}
+        </div>
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={look.id} className="grid grid-3" initial="hidden" animate="show" exit={{ opacity: 0, y: -20, transition: { duration: 0.3 } }}

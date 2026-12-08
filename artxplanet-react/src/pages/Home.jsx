@@ -33,7 +33,9 @@ export default function Home() {
     <main>
       <HeroSlider looks={looks} active={active} setActive={setActive}
         onShop={() => lookRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
-      <LookSection ref={lookRef} look={looks[active]} products={lookProducts} />
+      <LookSection ref={lookRef} look={looks[active]} products={lookProducts} index={active} count={looks.length}
+        onPrev={() => setActive((a) => (a - 1 + looks.length) % looks.length)}
+        onNext={() => setActive((a) => (a + 1) % looks.length)} />
 
       <CategoryTiles tiles={categoryTiles} />
 

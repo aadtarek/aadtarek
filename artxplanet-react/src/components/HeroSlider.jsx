@@ -3,22 +3,15 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Arrow } from './Icons.jsx';
 import { img, srcSet } from '../lib/img.js';
 
-const SPEED = 6000;
 
 // Film-strip hero: the active look opens wide, the others stay as slim panels.
 export default function HeroSlider({ looks, active, setActive, onShop }) {
   const reduce = useReducedMotion();
-  const [paused, setPaused] = useState(false);
   const drag = useRef(null);
   const n = looks.length;
   const go = (i) => setActive(((i % n) + n) % n);
 
-  useEffect(() => {
-    if (reduce || paused) return;
-    const t = setTimeout(() => go(active + 1), SPEED);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, paused, reduce]);
+  // No autoplay: the slider only moves when the visitor clicks, swipes or uses the keys.
 
   const onDown = (e) => { drag.current = { x: e.clientX, y: e.clientY }; };
   const onUp = (e) => {
@@ -35,7 +28,7 @@ export default function HeroSlider({ looks, active, setActive, onShop }) {
 
   return (
     <section className="hero" aria-roledescription="carousel" aria-label="Looks" tabIndex={0} onKeyDown={onKey}
-      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+     >
       <motion.div className="strip" onPointerDown={onDown} onPointerUp={onUp}
         initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.08, delayChildren: 0.2 } } }}>
         {looks.map((l, i) => {
@@ -72,7 +65,7 @@ export default function HeroSlider({ looks, active, setActive, onShop }) {
           {looks.map((l, i) => (
             <button key={l.id} className="progress-seg" tabIndex={-1} onClick={() => go(i)}>
               {i < active && <span className="fill full" />}
-              {i === active && <motion.span key={`${active}-${paused}`} className="fill" initial={{ scaleX: reduce ? 1 : 0 }} animate={{ scaleX: 1 }} transition={{ duration: paused || reduce ? 0 : SPEED / 1000, ease: 'linear' }} />}
+              {i === active && <motion.span layoutId="hero-progress" className="fill" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
             </button>
           ))}
         </div>
