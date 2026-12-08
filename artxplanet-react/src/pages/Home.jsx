@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import HeroSlider from '../components/HeroSlider.jsx';
-import { HeroCinema, HeroSplit, HeroArch } from '../components/HeroVariants.jsx';
+import { HeroFullSlide, HeroFullColumns, HeroFullZoom } from '../components/HeroVariants.jsx';
 import { useSearchParams, Link } from 'react-router-dom';
 import LookSection from '../components/LookSection.jsx';
 import CategoryTiles from '../components/CategoryTiles.jsx';
@@ -13,8 +13,8 @@ import { categoryTiles, homeSections } from '../data/home.js';
 
 const RAIL_MAX = 12;
 
-// Hero design options: ?hero=a (film strip, current) | b (cinematic) | c (editorial split) | d (temple arch).
-const HEROES = { a: ['Film strip', HeroSlider], b: ['Cinematic', HeroCinema], c: ['Editorial', HeroSplit], d: ['Temple arch', HeroArch] };
+// Hero design options: ?hero=a (film strip, current) | b | c | d (full-width sliders with different transitions).
+const HEROES = { a: ['Film strip', HeroSlider], b: ['Full · Slide', HeroFullSlide], c: ['Full · Columns', HeroFullColumns], d: ['Full · Zoom', HeroFullZoom] };
 
 export default function Home() {
   const { byId, bySlug } = useProducts();
