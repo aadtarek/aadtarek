@@ -1,0 +1,72 @@
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useCart } from '../lib/cart.jsx';
+import { BagIcon, CloseIcon, MenuIcon, SearchIcon } from './Icons.jsx';
+import { collections } from '../data/looks.js';
+
+const LOGO = 'https://artxplanet.com/wp-content/uploads/2025/06/artx-logo-212x300.png';
+
+export default function Header() {
+  const { count, setOpen, cartIconRef, bump } = useCart();
+  const [scrolled, setScrolled] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [search, setSearch] = useState(false);
+  const [q, setQ] = useState('');
+  const nav = useNavigate();
+
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 10);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+
+  const submit = (e) => { e.preventDefault(); setSearch(false); nav(`/shop?q=${encodeURIComponent(q)}`); };
+
+  return (
+    <motion.header className={`header${scrolled ? ' scrolled' : ''}`} initial={{ y: -90 }} animate={{ y: 0 }} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}>
+      <nav aria-label="Main" className="nav">
+        <button className="icon-btn only-mobile" aria-label="Open menu" onClick={() => setMenu(true)}><MenuIcon /></button>
+        {collections.slice(0, 6).map((c) => (
+          <NavLink key={c.slug} to={`/shop?cat=${c.slug}`} className="nav-link only-desktop">{c.label}</NavLink>
+        ))}
+      </nav>
+      <Link to="/" className="logo" aria-label="ArtxPlanet home"><img src={LOGO} alt="ArtxPlanet" /></Link>
+      <div className="header-actions">
+        <button className="icon-btn" aria-label="Search" onClick={() => setSearch((s) => !s)}><SearchIcon /></button>
+        <button ref={cartIconRef} className="cart-btn" aria-label={`Open cart, ${count} items`} onClick={() => setOpen(true)}>
+          <BagIcon />
+          <span className="only-desktop">Cart</span>
+          <motion.span key={bump} className="cart-count" initial={bump ? { scale: 1.8 } : false} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 14 }}>{count}</motion.span>
+        </button>
+      </div>
+
+      <AnimatePresence>
+        {search && (
+          <motion.form className="search-bar" onSubmit={submit} initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+            <label className="sr" htmlFor="q">Search products</label>
+            <input id="q" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search hoodies, Anubis, notebooks…" />
+            <button className="pill dark" type="submit">Search</button>
+          </motion.form>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {menu && (
+          <>
+            <motion.button className="scrim" aria-label="Close menu" onClick={() => setMenu(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+            <motion.aside className="mobile-menu" initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'spring', stiffness: 300, damping: 34 }}>
+              <button className="icon-btn" aria-label="Close menu" onClick={() => setMenu(false)}><CloseIcon /></button>
+              {collections.map((c, i) => (
+                <motion.div key={c.slug} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.08 + i * 0.05 }}>
+                  <Link to={`/shop?cat=${c.slug}`} onClick={() => setMenu(false)} className="mobile-link">{c.label}<span dir="rtl">{c.ar}</span></Link>
+                </motion.div>
+              ))}
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+    </motion.header>
+  );
+}
