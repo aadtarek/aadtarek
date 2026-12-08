@@ -1,6 +1,6 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { usePicker } from '../lib/usePicker.js';
 import { useCart } from '../lib/cart.jsx';
 import { hasGoldPrint, money, shortColour, swatchColor } from '../lib/format.js';
@@ -15,7 +15,8 @@ export const cardVariants = {
 // One card design for every product on the site.
 const ProductCard = forwardRef(function ProductCard({ product, badge, index = 0 }, ref) {
   const pk = usePicker(product);
-  const { add } = useCart();
+  const { add, buyNow } = useCart();
+  const nav = useNavigate();
   const imgRef = useRef(null);
   const mediaRef = useRef(null);
   const sizesCtl = useAnimationControls();
@@ -49,6 +50,12 @@ const ProductCard = forwardRef(function ProductCard({ product, badge, index = 0 
     setState('added');
     if (navigator.vibrate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(12);
     setTimeout(() => setState('idle'), 1800);
+  };
+
+  const onBuy = () => {
+    if (!validate()) return;
+    buyNow(lineItem());
+    nav('/checkout');
   };
 
   useImperativeHandle(ref, () => ({ validate, lineItem, imgEl: () => mediaRef.current }));
@@ -127,15 +134,20 @@ const ProductCard = forwardRef(function ProductCard({ product, badge, index = 0 
         <motion.p className="card-hint" role="status" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>{hint}</motion.p>
       )}</AnimatePresence>
 
-      <motion.button type="button" className={`btn-add${state === 'added' ? ' done' : ''}`} onClick={onAdd} disabled={soldOut} whileTap={{ scale: 0.97 }}>
-        <AnimatePresence mode="wait" initial={false}>
-          {state === 'added' ? (
-            <motion.span key="d" className="btn-in" initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }}><CheckIcon /> Added</motion.span>
-          ) : (
-            <motion.span key="a" className="btn-in" initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }}>{soldOut ? 'Sold out' : 'Add to cart'}</motion.span>
-          )}
-        </AnimatePresence>
-      </motion.button>
+      <div className="card-actions">
+        <motion.button type="button" className={`btn-add${state === 'added' ? ' done' : ''}`} onClick={onAdd} disabled={soldOut} whileTap={{ scale: 0.97 }}>
+          <AnimatePresence mode="wait" initial={false}>
+            {state === 'added' ? (
+              <motion.span key="d" className="btn-in" initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }}><CheckIcon /> Added</motion.span>
+            ) : (
+              <motion.span key="a" className="btn-in" initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }}>{soldOut ? 'Sold out' : 'Add to cart'}</motion.span>
+            )}
+          </AnimatePresence>
+        </motion.button>
+        {!soldOut && (
+          <motion.button type="button" className="btn-buy" onClick={onBuy} whileTap={{ scale: 0.97 }}>Buy now</motion.button>
+        )}
+      </div>
     </motion.article>
   );
 });

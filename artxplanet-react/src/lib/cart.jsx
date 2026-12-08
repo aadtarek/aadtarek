@@ -42,7 +42,11 @@ export function CartProvider({ children }) {
   // Adds with the "fly to cart" animation from the given image element.
   const add = useCallback((list, fromEl) => {
     const arr = Array.isArray(list) ? list : [list];
-    const target = cartIconRef.current?.getBoundingClientRect();
+    // Fly to the most visible cart button: the mobile dock first, else the header.
+    const cands = [...document.querySelectorAll('[data-cart-target]')]
+      .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight && getComputedStyle(el).visibility !== 'hidden'; })
+      .sort((a, b) => Number(b.dataset.cartTarget) - Number(a.dataset.cartTarget));
+    const target = (cands[0] || cartIconRef.current)?.getBoundingClientRect();
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (fromEl && target && !reduce) {
       const from = fromEl.getBoundingClientRect();
@@ -52,13 +56,21 @@ export function CartProvider({ children }) {
         setFlights((f) => f.filter((x) => x.id !== id));
         addItems(arr);
         setBump((b) => b + 1);
+        // The cart opens by itself once the product lands in it.
+        setTimeout(() => setOpen(true), 260);
       }, 850);
     } else {
       addItems(arr);
       setBump((b) => b + 1);
+      setOpen(true);
     }
-    showToast({ image: arr[0].image, text: arr.length > 1 ? `${arr.length} pieces added to your cart` : `${arr[0].name} added to your cart` });
-  }, [addItems, showToast]);
+  }, [addItems]);
+
+  // "Buy now": puts the piece in the cart without the animation; the caller goes to checkout.
+  const buyNow = useCallback((list) => {
+    addItems(Array.isArray(list) ? list : [list]);
+    setBump((b) => b + 1);
+  }, [addItems]);
 
   const setQty = useCallback((wcId, qty) => {
     setItems((prev) => prev.map((i) => (i.wcId === wcId ? { ...i, qty: Math.max(1, Math.min(20, qty)) } : i)));
@@ -69,8 +81,8 @@ export function CartProvider({ children }) {
   const value = useMemo(() => {
     const count = items.reduce((s, i) => s + i.qty, 0);
     const subtotal = items.reduce((s, i) => s + i.qty * Number(i.price), 0);
-    return { items, count, subtotal, add, setQty, remove, clear, open, setOpen, flights, bump, cartIconRef, toast };
-  }, [items, add, setQty, remove, clear, open, flights, bump, toast]);
+    return { items, count, subtotal, add, buyNow, setQty, remove, clear, open, setOpen, flights, bump, cartIconRef, toast };
+  }, [items, add, buyNow, setQty, remove, clear, open, flights, bump, toast]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

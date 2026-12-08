@@ -15,6 +15,11 @@ export default function Header() {
   const [q, setQ] = useState('');
   const nav = useNavigate();
   const loc = useLocation();
+  useEffect(() => {
+    const open = () => setSearch(true);
+    window.addEventListener('artx:search', open);
+    return () => window.removeEventListener('artx:search', open);
+  }, []);
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 10);
@@ -37,7 +42,7 @@ export default function Header() {
       <Link to="/" className="logo" aria-label="ArtxPlanet home"><img src={LOGO} alt="ArtxPlanet" /></Link>
       <div className="header-actions">
         <button className="icon-btn" aria-label="Search" onClick={() => setSearch((s) => !s)}><SearchIcon /></button>
-        <button ref={cartIconRef} className="cart-btn" aria-label={`Open cart, ${count} items`} onClick={() => setOpen(true)}>
+        <button ref={cartIconRef} data-cart-target="1" className="cart-btn" aria-label={`Open cart, ${count} items`} onClick={() => setOpen(true)}>
           <BagIcon />
           <span className="only-desktop">Cart</span>
           <motion.span key={bump} className="cart-count" initial={bump ? { scale: 1.8 } : false} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 14 }}>{count}</motion.span>

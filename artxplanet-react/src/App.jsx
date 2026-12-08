@@ -5,6 +5,8 @@ import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import CartDrawer from './components/CartDrawer.jsx';
 import { FlyLayer, Toast } from './components/Overlays.jsx';
+import Preloader from './components/Preloader.jsx';
+import MobileDock from './components/MobileDock.jsx';
 import Home from './pages/Home.jsx';
 import Shop from './pages/Shop.jsx';
 import Product from './pages/Product.jsx';
@@ -35,6 +37,8 @@ export default function App() {
       <CartDrawer />
       <FlyLayer />
       <Toast />
+      <MobileDock />
+      <Preloader />
     </MotionConfig>
   );
 }

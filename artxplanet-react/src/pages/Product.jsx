@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useProducts } from '../lib/products.jsx';
 import { usePicker } from '../lib/usePicker.js';
 import { useCart } from '../lib/cart.jsx';
@@ -26,7 +26,9 @@ export default function Product() {
 
 function Detail({ product }) {
   const pk = usePicker(product);
-  const { add } = useCart();
+  const { add, buyNow } = useCart();
+  const nav = useNavigate();
+  const mainRef = useRef(null);
   const [qty, setQty] = useState(1);
   const [hint, setHint] = useState('');
   const imgRef = useRef(null);
@@ -36,13 +38,16 @@ function Detail({ product }) {
   const main = shown && gallery.includes(shown) ? shown : pk.image;
   const soldOut = !product.is_in_stock || pk.stock === false;
 
-  const onAdd = () => {
-    if (pk.isVariable && pk.missing.length) { setHint(`Choose your ${pk.missing.join(' & ').toLowerCase()}`); return; }
-    if (pk.unavailable || soldOut) { setHint('This option is sold out'); return; }
+  const ready = () => {
+    if (pk.isVariable && pk.missing.length) { setHint(`Choose your ${pk.missing.join(' & ').toLowerCase()}`); return false; }
+    if (pk.unavailable || soldOut) { setHint('This option is sold out'); return false; }
     setHint('');
-    add({ wcId: pk.wcId, productId: product.id, name: product.name, image: pk.image, price: product.prices.price, unit,
-      colour: pk.colourName ? shortColour(pk.colourName) : null, size: pk.sizeName || null, slug: product.slug, qty }, imgRef.current);
+    return true;
   };
+  const item = () => ({ wcId: pk.wcId, productId: product.id, name: product.name, image: pk.image, price: product.prices.price, unit,
+    colour: pk.colourName ? shortColour(pk.colourName) : null, size: pk.sizeName || null, slug: product.slug, qty });
+  const onAdd = () => { if (ready()) add(item(), mainRef.current); };
+  const onBuy = () => { if (ready()) { buyNow(item()); nav('/checkout'); } };
 
   return (
     <section className="detail section">
@@ -52,7 +57,7 @@ function Detail({ product }) {
             <button key={g} className={`thumb${g === main ? ' on' : ''}`} onClick={() => setShown(g)} aria-label="Show image"><img src={img(g, 256)} alt="" loading="lazy" /></button>
           ))}
         </div>
-        <div className="detail-main">
+        <div className="detail-main" ref={mainRef}>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.img key={main} ref={imgRef} src={img(main, 1080)} srcSet={srcSet(main, [750, 1080, 1600])} sizes="(max-width: 900px) 100vw, 55vw" alt={product.name} initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }} />
           </AnimatePresence>
@@ -95,6 +100,7 @@ function Detail({ product }) {
             <button aria-label="More" onClick={() => setQty((q) => Math.min(20, q + 1))}>+</button>
           </div>
           <motion.button className="btn-add" disabled={soldOut} onClick={onAdd} whileTap={{ scale: 0.97 }}>{soldOut ? 'Sold out' : `Add to cart — ${money(Number(product.prices.price) * qty, unit)}`}</motion.button>
+          {!soldOut && <motion.button className="btn-buy" onClick={onBuy} whileTap={{ scale: 0.97 }}>Buy now</motion.button>}
         </motion.div>
         {hint && <p className="card-hint" role="status">{hint}</p>}
         {product.short_description && <motion.div variants={up} className="detail-desc" dangerouslySetInnerHTML={{ __html: product.short_description }} />}
