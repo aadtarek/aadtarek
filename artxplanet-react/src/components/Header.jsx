@@ -5,7 +5,7 @@ import { useCart } from '../lib/cart.jsx';
 import { BagIcon, CloseIcon, MenuIcon, SearchIcon } from './Icons.jsx';
 import { collections } from '../data/looks.js';
 
-const LOGO = 'https://artxplanet.com/wp-content/uploads/2025/06/artx-logo-212x300.png';
+const LOGO = '/logo.webp';
 
 export default function Header() {
   const { count, setOpen, cartIconRef, bump } = useCart();

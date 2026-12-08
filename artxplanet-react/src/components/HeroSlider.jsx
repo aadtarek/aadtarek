@@ -37,7 +37,7 @@ export default function HeroSlider({ looks, active, setActive, onShop }) {
             <motion.div key={l.id} className={`panel${on ? ' on' : ''}`}
               variants={{ hidden: { opacity: 0, y: 80, clipPath: 'inset(100% 0 0 0)' }, show: { opacity: 1, y: 0, clipPath: 'inset(0% 0 0 0)', transition: { duration: 1.1, ease: [0.16, 1, 0.3, 1] } } }}
               onClick={() => !on && go(i)} aria-hidden={!on}>
-              <img src={img(l.image, 1600, 70)} srcSet={srcSet(l.image, [750, 1080, 1600, 2048], 70)} sizes="(max-width: 600px) 100vw, 70vw" decoding="async" alt={on ? l.title : ''} draggable="false" style={{ objectPosition: l.pos }} loading={i < 2 ? 'eager' : 'lazy'} />
+              <img src={img(l.image, 1600, 70)} srcSet={srcSet(l.image, [750, 1080, 1600, 2048], 70)} sizes="(max-width: 600px) 100vw, 70vw" decoding="async" alt={on ? l.title : ''} draggable="false" style={{ objectPosition: l.pos }} loading={i < 2 ? 'eager' : 'lazy'} fetchpriority={i === active ? 'high' : 'low'} />
               <span className="panel-num">{String(i + 1).padStart(2, '0')}</span>
               <AnimatePresence>
                 {on && (
