@@ -49,15 +49,6 @@ export default function Home() {
       <Marquee items={['Best sellers', 'الأكثر مبيعاً', 'Egyptian identity', 'الهوية المصرية']} />
       {rail('best')}
 
-      <section className="about-band">
-        <motion.p className="eyebrow light" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>Artx Planet · أرتكس بلانت</motion.p>
-        <motion.h2 dir="rtl" className="about-ar" initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.5 }} transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}>
-          حضارة مصرية ،، بلمسة عصرية
-        </motion.h2>
-        <motion.p className="about-en" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2, duration: 0.9 }}>
-          Egyptian civilization, with a modern touch.
-        </motion.p>
-      </section>
     </main>
   );
 }

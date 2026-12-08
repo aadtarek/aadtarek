@@ -23,7 +23,7 @@ export default function Preloader() {
     };
     if (document.readyState === 'complete') finish(); else window.addEventListener('load', finish, { once: true });
     const cap = setTimeout(finish, MAX);
-    return () => { clearTimeout(cap); window.removeEventListener('load', finish); };
+    return () => { clearTimeout(cap); window.removeEventListener('load', finish); document.documentElement.classList.remove('lock'); };
   }, [show]);
 
   useEffect(() => { if (!show) document.documentElement.classList.remove('lock'); }, [show]);

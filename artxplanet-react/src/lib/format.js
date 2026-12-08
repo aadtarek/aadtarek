@@ -38,3 +38,9 @@ export function shortColour(name) {
 
 export const isColour = (a) => /colou?r/i.test(a.name);
 export const isSize = (a) => /size/i.test(a.name);
+
+// Groups colour names like "Black Hoodie" or "Black polo - gold print" into one family.
+const FAMILIES = ['Black', 'White', 'Beige', 'Brown', 'Blue', 'Petroleum', 'Light Gray', 'Gray'];
+export function colourFamily(name = '') {
+  return FAMILIES.find((f) => new RegExp(`\\b${f}\\b`, 'i').test(name)) || shortColour(name);
+}

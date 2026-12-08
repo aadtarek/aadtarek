@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCart } from '../lib/cart.jsx';
@@ -59,6 +60,7 @@ export default function Header() {
         )}
       </AnimatePresence>
 
+      {createPortal(
       <AnimatePresence>
         {menu && (
           <>
@@ -73,10 +75,15 @@ export default function Header() {
                   <Link to={`/shop?cat=${c.slug}`} onClick={() => setMenu(false)} className="mobile-link">{c.label}<span dir="rtl">{c.ar}</span></Link>
                 </motion.div>
               ))}
+              <motion.div className="mobile-menu-foot" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
+                <a href="https://wa.me/201018670417" target="_blank" rel="noopener noreferrer" className="pill dark">WhatsApp us</a>
+              </motion.div>
             </motion.aside>
           </>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+        document.body,
+      )}
     </motion.header>
   );
 }

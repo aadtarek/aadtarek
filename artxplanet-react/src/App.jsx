@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { MotionConfig, motion } from 'framer-motion';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
@@ -21,8 +22,9 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <a href="#main" className="skip">Skip to content</a>
       <Header />
-      <AnimatePresence mode="wait">
-        <motion.div id="main" key={loc.pathname} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
+      {/* Fade each page in; no exit animation, so a fast tap can never leave the page blank. */}
+      <motion.div id="main" key={loc.pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
+        <ErrorBoundary resetKey={loc.pathname + loc.search}>
           <Routes location={loc}>
             <Route path="/" element={<Home />} />
             <Route path="/shop" element={<Shop />} />
@@ -31,8 +33,8 @@ export default function App() {
             <Route path="/order/:id" element={<OrderDone />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
-        </motion.div>
-      </AnimatePresence>
+        </ErrorBoundary>
+      </motion.div>
       <Footer />
       <CartDrawer />
       <FlyLayer />

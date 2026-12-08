@@ -8,8 +8,8 @@ import { CheckIcon } from './Icons.jsx';
 import { img, srcSet } from '../lib/img.js';
 
 export const cardVariants = {
-  hidden: { opacity: 0, y: 40, filter: 'blur(8px)' },
-  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] } },
+  hidden: { opacity: 0, y: 40 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] } },
 };
 
 // One card design for every product on the site.

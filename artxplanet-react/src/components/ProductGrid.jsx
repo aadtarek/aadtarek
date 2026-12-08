@@ -1,13 +1,12 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import ProductCard from './ProductCard.jsx';
 
-export default function ProductGrid({ products, gridKey }) {
+// Cards fade up in sequence. No exit animation: a quick filter change can never leave the grid blank.
+export default function ProductGrid({ products, gridKey, cols = 4 }) {
   return (
-    <AnimatePresence mode="wait">
-      <motion.div key={gridKey} className="grid grid-4" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.05 }}
-        exit={{ opacity: 0, transition: { duration: 0.2 } }} variants={{ show: { transition: { staggerChildren: 0.07 } } }}>
-        {products.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
-      </motion.div>
-    </AnimatePresence>
+    <motion.div key={gridKey} className={`grid grid-${cols}`} initial="hidden" animate="show"
+      variants={{ show: { transition: { staggerChildren: 0.05 } } }}>
+      {products.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
+    </motion.div>
   );
 }
