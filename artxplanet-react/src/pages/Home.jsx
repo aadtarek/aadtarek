@@ -1,8 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import HeroSlider from '../components/HeroSlider.jsx';
-import { HeroFullSlide, HeroFullColumns, HeroFullZoom } from '../components/HeroVariants.jsx';
-import { useSearchParams, Link } from 'react-router-dom';
 import LookSection from '../components/LookSection.jsx';
 import CategoryTiles from '../components/CategoryTiles.jsx';
 import ProductRail from '../components/ProductRail.jsx';
@@ -13,15 +11,9 @@ import { categoryTiles, homeSections } from '../data/home.js';
 
 const RAIL_MAX = 12;
 
-// Hero design options: ?hero=a (film strip, current) | b | c | d (full-width sliders with different transitions).
-const HEROES = { a: ['Film strip', HeroSlider], b: ['Full · Slide', HeroFullSlide], c: ['Full · Columns', HeroFullColumns], d: ['Full · Zoom', HeroFullZoom] };
-
 export default function Home() {
   const { byId, bySlug } = useProducts();
   const [active, setActive] = useState(0);
-  const [params] = useSearchParams();
-  const pick = params.get('hero');
-  const Hero = (HEROES[pick] || HEROES.a)[1];
   const lookRef = useRef(null);
 
   const lookProducts = useMemo(
@@ -39,14 +31,7 @@ export default function Home() {
 
   return (
     <main>
-      {pick && (
-        <nav className="hv-switch glass" aria-label="Hero designs">
-          {Object.entries(HEROES).map(([k, [name]]) => (
-            <Link key={k} to={`/?hero=${k}`} className={k === pick ? 'on' : ''}>{k.toUpperCase()} · {name}</Link>
-          ))}
-        </nav>
-      )}
-      <Hero key={pick || 'a'} looks={looks} active={active} setActive={setActive}
+      <HeroSlider looks={looks} active={active} setActive={setActive}
         onShop={() => lookRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
       <LookSection ref={lookRef} look={looks[active]} products={lookProducts} index={active} count={looks.length}
         onPrev={() => setActive((a) => (a - 1 + looks.length) % looks.length)}

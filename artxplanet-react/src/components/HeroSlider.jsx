@@ -1,80 +1,95 @@
-import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Arrow } from './Icons.jsx';
 import { img, srcSet } from '../lib/img.js';
 
+// Full-width hero slider. No autoplay: it moves on arrows, swipes, keys or the look tabs.
+const ease = [0.16, 1, 0.3, 1];
+const pad = (i) => String(i + 1).padStart(2, '0');
+const wrap = (i, n) => ((i % n) + n) % n;
 
-// Film-strip hero: the active look opens wide, the others stay as slim panels.
+const Photo = ({ l, alt = '' }) => (
+  <img src={img(l.image, 1600, 72)} srcSet={srcSet(l.image, [750, 1080, 1600, 2048], 72)} sizes="100vw"
+    alt={alt} draggable="false" decoding="async" fetchpriority="high" style={{ '--pos': l.pos, '--pos-wide': l.posWide || l.pos }} />
+);
+
+// The new picture slides across while its photo moves slower than its frame (parallax);
+// the old one drifts back and darkens.
+function Slide({ l, dir }) {
+  return (
+    <motion.div className="fs-slide" custom={dir}
+      variants={{
+        enter: (d) => ({ x: `${d * 100}%` }),
+        show: { x: '0%' },
+        leave: (d) => ({ x: `${d * -35}%`, filter: 'brightness(.5)' }),
+      }}
+      initial="enter" animate="show" exit="leave" transition={{ duration: 1.1, ease }}>
+      <motion.div className="fs-fill" custom={dir}
+        variants={{ enter: (d) => ({ x: `${d * -60}%` }), show: { x: '0%' } }}
+        transition={{ duration: 1.1, ease }}>
+        <Photo l={l} alt={l.title} />
+      </motion.div>
+    </motion.div>
+  );
+}
+
 export default function HeroSlider({ looks, active, setActive, onShop }) {
-  const reduce = useReducedMotion();
-  const drag = useRef(null);
   const n = looks.length;
-  const go = (i) => setActive(((i % n) + n) % n);
-
-  // No autoplay: the slider only moves when the visitor clicks, swipes or uses the keys.
-
-  const onDown = (e) => { drag.current = { x: e.clientX, y: e.clientY }; };
-  const onUp = (e) => {
-    if (!drag.current) return;
-    const dx = e.clientX - drag.current.x;
-    const dy = e.clientY - drag.current.y;
-    drag.current = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(active + (dx < 0 ? 1 : -1));
-  };
-  const onKey = (e) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(active + 1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); go(active - 1); }
-  };
+  const [dir, setDir] = useState(1);
+  const go = (i, d) => { setDir(d ?? (i > active ? 1 : -1)); setActive(wrap(i, n)); };
+  const next = () => go(active + 1, 1);
+  const prev = () => go(active - 1, -1);
+  const start = useRef(null);
+  const l = looks[active];
 
   return (
-    <section className="hero" aria-roledescription="carousel" aria-label="Looks" tabIndex={0} onKeyDown={onKey}
-     >
-      <motion.div className="strip" onPointerDown={onDown} onPointerUp={onUp}
-        initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.08, delayChildren: 0.2 } } }}>
-        {looks.map((l, i) => {
-          const on = i === active;
-          return (
-            <motion.div key={l.id} className={`panel${on ? ' on' : ''}`}
-              variants={{ hidden: { opacity: 0, y: 80, clipPath: 'inset(100% 0 0 0)' }, show: { opacity: 1, y: 0, clipPath: 'inset(0% 0 0 0)', transition: { duration: 1.1, ease: [0.16, 1, 0.3, 1] } } }}
-              onClick={() => !on && go(i)} aria-hidden={!on}>
-              <img src={img(l.image, 1600, 70)} srcSet={srcSet(l.image, [750, 1080, 1600, 2048], 70)} sizes="(max-width: 600px) 100vw, 70vw" decoding="async" alt={on ? l.title : ''} draggable="false" style={{ objectPosition: l.pos }} loading={i < 2 ? 'eager' : 'lazy'} fetchpriority={i === active ? 'high' : 'low'} />
-              <span className="panel-num">{String(i + 1).padStart(2, '0')}</span>
-              <AnimatePresence>
-                {on && (
-                  <motion.div className="panel-cap" key={l.id} initial="h" animate="s" exit="h"
-                    variants={{ s: { transition: { staggerChildren: 0.08, delayChildren: 0.35 } } }}>
-                    <div>
-                      <motion.p className="eyebrow light" variants={capV}>Look {String(i + 1).padStart(2, '0')}</motion.p>
-                      <motion.h2 variants={capV}>{l.title}</motion.h2>
-                      <motion.p dir="rtl" className="panel-ar" variants={capV}>{l.ar}</motion.p>
-                    </div>
-                    <motion.button variants={capV} className="pill light" onClick={(e) => { e.stopPropagation(); onShop(); }}>
-                      Shop the look · {l.products.length} pieces
-                    </motion.button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              {!on && <button className="panel-hit" tabIndex={-1} aria-label={`Show look ${i + 1}: ${l.title}`} />}
-            </motion.div>
-          );
-        })}
-      </motion.div>
+    <section className="fs fs-left" aria-roledescription="carousel" aria-label="Looks" tabIndex={0}
+      onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); next(); } if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); } }}
+      onPointerDown={(e) => { start.current = { x: e.clientX, y: e.clientY }; }}
+      onPointerUp={(e) => {
+        if (!start.current) return;
+        const dx = e.clientX - start.current.x, dy = e.clientY - start.current.y;
+        start.current = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) (dx < 0 ? next : prev)();
+      }}>
+      <div className="fs-stage">
+        <AnimatePresence initial={false} custom={dir}>
+          <Slide key={l.id} l={l} dir={dir} />
+        </AnimatePresence>
+      </div>
+      <div className="fs-shade" />
 
-      <div className="hero-controls">
-        <div className="progress" aria-hidden="true">
-          {looks.map((l, i) => (
-            <button key={l.id} className="progress-seg" tabIndex={-1} onClick={() => go(i)}>
-              {i < active && <span className="fill full" />}
-              {i === active && <motion.span layoutId="hero-progress" className="fill" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
+      <div className="fs-copy" key={l.id}>
+        <motion.p className="fs-kicker" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease, delay: 0.25 }}>
+          Look {pad(active)} <i /> Artx Planet
+        </motion.p>
+        <h1 className="fs-title">
+          {l.title.split(' ').map((w, i) => (
+            <span key={i} className="fs-word"><motion.span initial={{ y: '105%' }} animate={{ y: '0%' }} transition={{ duration: 0.9, ease, delay: 0.3 + i * 0.08 }}>{w}</motion.span></span>
+          ))}
+        </h1>
+        <motion.p dir="rtl" className="fs-ar" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease, delay: 0.5 }}>{l.ar}</motion.p>
+        <motion.button className="fs-cta" onClick={onShop} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease, delay: 0.6 }}>
+          <span>Shop the look</span><small>{l.products.length} pieces</small><Arrow />
+        </motion.button>
+      </div>
+
+      <div className="fs-bar">
+        <div className="fs-steps">
+          {looks.map((t, i) => (
+            <button key={t.id} className={`fs-step${i === active ? ' on' : ''}`} onClick={() => go(i)} aria-label={`Look ${i + 1}: ${t.title}`}>
+              <span className="fs-step-num">{pad(i)}</span>
+              <span className="fs-step-name">{t.title}</span>
+              <span className="fs-step-line">{i === active && <motion.i layoutId="fs-line" transition={{ type: 'spring', stiffness: 300, damping: 32 }} />}</span>
             </button>
           ))}
         </div>
-        <span className="counter" aria-live="polite">{String(active + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}</span>
-        <button className="round" aria-label="Previous look" onClick={() => go(active - 1)}><Arrow dir="left" /></button>
-        <button className="round dark" aria-label="Next look" onClick={() => go(active + 1)}><Arrow /></button>
+        <div className="fs-arrows">
+          <button className="fs-round" aria-label="Previous look" onClick={prev}><Arrow dir="left" /></button>
+          <button className="fs-round solid" aria-label="Next look" onClick={next}><Arrow /></button>
+        </div>
       </div>
     </section>
   );
 }
 
-const capV = { h: { opacity: 0, y: 24 }, s: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } } };
